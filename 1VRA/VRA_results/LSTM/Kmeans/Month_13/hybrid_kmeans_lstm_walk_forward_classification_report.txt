@@ -1,0 +1,19 @@
+Model: Lstm (Hybrid + KMEANS)
+Validation: Walk-Forward (Expanding)
+Thresholds: {'low_max': 0.0012433818672013, 'med_min': 0.0012434023683882, 'med_max': 0.0017498420397145, 'high_min': 0.0017498614841873}
+
+Accuracy: 0.4976
+Precision (macro): 0.5174
+Recall (macro): 0.5042
+F1 (macro): 0.5024
+
+Classification Report:
+              precision    recall  f1-score   support
+
+   High Risk       0.50      0.54      0.52     22017
+    Low Risk       0.64      0.45      0.53     37138
+ Medium Risk       0.41      0.52      0.46     34744
+
+    accuracy                           0.50     93899
+   macro avg       0.52      0.50      0.50     93899
+weighted avg       0.52      0.50      0.50     93899

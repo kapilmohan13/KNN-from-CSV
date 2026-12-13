@@ -1,0 +1,19 @@
+Model: Random Forest
+Validation: Walk-Forward (Expanding)
+Thresholds: {'low_max': 0.0009836118429089, 'med_min': 0.0009836266552009, 'med_max': 0.001569462053226, 'high_min': 0.0015695304417279}
+
+Accuracy: 0.5135
+Precision (macro): 0.5916
+Recall (macro): 0.5248
+F1 (macro): 0.5086
+
+Classification Report:
+              precision    recall  f1-score   support
+
+   High Risk       0.63      0.67      0.65     29378
+    Low Risk       0.74      0.26      0.38     36635
+ Medium Risk       0.40      0.65      0.50     35700
+
+    accuracy                           0.51    101713
+   macro avg       0.59      0.52      0.51    101713
+weighted avg       0.59      0.51      0.50    101713

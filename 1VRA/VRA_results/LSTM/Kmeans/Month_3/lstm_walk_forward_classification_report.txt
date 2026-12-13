@@ -1,0 +1,19 @@
+Model: Lstm
+Validation: Walk-Forward (Expanding)
+Thresholds: {'low_max': 0.0012433818672013, 'med_min': 0.0012434023683882, 'med_max': 0.0017498420397145, 'high_min': 0.0017498614841873}
+
+Accuracy: 0.5069
+Precision (macro): 0.5253
+Recall (macro): 0.5086
+F1 (macro): 0.5023
+
+Classification Report:
+              precision    recall  f1-score   support
+
+   High Risk       0.66      0.71      0.68     36203
+    Low Risk       0.55      0.31      0.40     37161
+ Medium Risk       0.37      0.51      0.43     36074
+
+    accuracy                           0.51    109438
+   macro avg       0.53      0.51      0.50    109438
+weighted avg       0.53      0.51      0.50    109438

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Technical Indicator Parameters - VRA Research</title>
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Times New Roman', serif;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 30px;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 18px;
+            color: #475569;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            background: white;
+            margin: 30px auto;
+            padding: 30px;
+            max-width: 1200px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: #1e40af;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        th,
+        td {
+            border: 1px solid #cbd5e1;
+            padding: 11px 16px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        thead th {
+            background-color: #1e40af;
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background-color: #eff6ff;
+        }
+
+        td.indicator-name {
+            font-weight: bold;
+            color: #1e3a8a;
+            white-space: nowrap;
+        }
+
+        td.formula {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        td.param-value {
+            font-family: 'Courier New', monospace;
+            color: #1e293b;
+        }
+
+        .note {
+            background-color: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 14px 20px;
+            margin: 20px 0;
+            font-size: 15px;
+            color: #1e3a8a;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .tag-momentum {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .tag-trend {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .tag-volume {
+            background-color: #fef9c3;
+            color: #92400e;
+        }
+
+        .tag-volatility {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Technical Indicator Parameters</h1>
+    <p class="subtitle">Feature Engineering Parameters Used for Volatility Risk Assessment (VRA)</p>
+
+    <!-- ================================== -->
+    <!-- SECTION 1: Input Data              -->
+    <!-- ================================== -->
+    <div class="section">
+        <div class="section-title">1. Input Data Requirements</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Column Name(s)</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="indicator-name">Close Price</td>
+                    <td class="param-value">close / intc / Close</td>
+                    <td>Closing price of the asset — primary input for most indicators</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">High Price</td>
+                    <td class="param-value">high / inth / High</td>
+                    <td>Highest price during the interval — used by Williams %R</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Low Price</td>
+                    <td class="param-value">low / intl / Low</td>
+                    <td>Lowest price during the interval — used by Williams %R</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Volume</td>
+                    <td class="param-value">volume / intv / v</td>
+                    <td>Trading volume — used by VWMA</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Timestamp</td>
+                    <td class="param-value">datetime / time / Timestamp</td>
+                    <td>Time-series ordering; parsed with dayfirst=True</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="note">
+            <strong>Data Source:</strong> Fyers historical OHLCV (Open, High, Low, Close, Volume) data at 5-minute
+            intervals. Data is sorted chronologically before indicator calculation.
+        </div>
+    </div>
+
+    <!-- ================================== -->
+    <!-- SECTION 2: Indicator Parameters    -->
+    <!-- ================================== -->
+    <div class="section">
+        <div class="section-title">2. Technical Indicator Parameters</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Indicator</th>
+                    <th>Category</th>
+                    <th>Parameters</th>
+                    <th>Output Column(s)</th>
+                    <th>Formula / Method</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="indicator-name">RSI<br>(Relative Strength Index)</td>
+                    <td><span class="tag tag-momentum">Momentum</span></td>
+                    <td class="param-value">period = 14</td>
+                    <td class="param-value">RSI</td>
+                    <td class="formula">RSI = 100 − (100 / (1 + RS))<br>RS = SMA(Gain, 14) / SMA(Loss, 14)<br>Range:
+                        0–100</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Stochastic RSI</td>
+                    <td><span class="tag tag-momentum">Momentum</span></td>
+                    <td class="param-value">rsi_period = 14<br>stoch_period = 14</td>
+                    <td class="param-value">StochRSI</td>
+                    <td class="formula">StochRSI = ((RSI − RSI_min) / (RSI_max − RSI_min)) × 100<br>Min/Max computed
+                        over stoch_period rolling window<br>Range: 0–100</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">MACD<br>(Moving Average Convergence Divergence)</td>
+                    <td><span class="tag tag-trend">Trend</span></td>
+                    <td class="param-value">fast_period = 12<br>slow_period = 26<br>signal_period = 9</td>
+                    <td class="param-value">MACD<br>MACD_signal<br>MACD_histogram</td>
+                    <td class="formula">MACD = EMA(Close, 12) − EMA(Close, 26)<br>Signal = EMA(MACD, 9)<br>Histogram =
+                        MACD − Signal</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">SMA<br>(Simple Moving Average)</td>
+                    <td><span class="tag tag-trend">Trend</span></td>
+                    <td class="param-value">period = 16</td>
+                    <td class="param-value">MA_16</td>
+                    <td class="formula">MA = Mean(Close, 16)<br>Rolling window arithmetic mean of last 16 close prices
+                    </td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">ROC<br>(Rate of Change)</td>
+                    <td><span class="tag tag-momentum">Momentum</span></td>
+                    <td class="param-value">period = 10</td>
+                    <td class="param-value">ROC</td>
+                    <td class="formula">ROC = ((Close − Close[t−10]) / Close[t−10]) × 100<br>Percentage change over 10
+                        periods</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Williams %R</td>
+                    <td><span class="tag tag-momentum">Momentum</span></td>
+                    <td class="param-value">period = 14</td>
+                    <td class="param-value">Williams_R</td>
+                    <td class="formula">%R = ((HH − Close) / (HH − LL)) × (−100)<br>HH = Highest High over 14
+                        periods<br>LL = Lowest Low over 14 periods<br>Range: −100 to 0</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">VWMA<br>(Volume Weighted Moving Average)</td>
+                    <td><span class="tag tag-volume">Volume</span></td>
+                    <td class="param-value">period = 14</td>
+                    <td class="param-value">VWMA</td>
+                    <td class="formula">VWMA = Σ(Close × Volume, 14) / Σ(Volume, 14)<br>Volume-weighted rolling sum over
+                        14 periods</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">LRMA<br>(Linear Regression Moving Average)</td>
+                    <td><span class="tag tag-trend">Trend</span></td>
+                    <td class="param-value">period = 14</td>
+                    <td class="param-value">LRMA</td>
+                    <td class="formula">Fits a least-squares linear regression line<br>to the last 14 close
+                        prices.<br>Returns predicted value at the last point:<br>y = slope × (n−1) + intercept</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Historical Volatility</td>
+                    <td><span class="tag tag-volatility">Volatility</span></td>
+                    <td class="param-value">period = 21</td>
+                    <td class="param-value">Volatility</td>
+                    <td class="formula">Vol = StdDev(ln(Close[t] / Close[t−1]), 21)<br>Standard deviation of log
+                        returns<br>over a rolling 21-period window</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ================================== -->
+    <!-- SECTION 3: Summary Table           -->
+    <!-- ================================== -->
+    <div class="section">
+        <div class="section-title">3. Parameter Summary</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Indicator</th>
+                    <th>Lookback Period</th>
+                    <th>Averaging Method</th>
+                    <th>Input(s)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="indicator-name">RSI</td>
+                    <td class="param-value">14</td>
+                    <td>Simple Moving Average (SMA)</td>
+                    <td>Close</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Stochastic RSI</td>
+                    <td class="param-value">14 (RSI) + 14 (Stochastic)</td>
+                    <td>Min/Max Normalization</td>
+                    <td>Close → RSI</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">MACD</td>
+                    <td class="param-value">12 / 26 / 9</td>
+                    <td>Exponential Moving Average (EMA)</td>
+                    <td>Close</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">SMA (MA_16)</td>
+                    <td class="param-value">16</td>
+                    <td>Simple Moving Average (SMA)</td>
+                    <td>Close</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">ROC</td>
+                    <td class="param-value">10</td>
+                    <td>Percentage Change</td>
+                    <td>Close</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Williams %R</td>
+                    <td class="param-value">14</td>
+                    <td>Rolling Min/Max</td>
+                    <td>High, Low, Close</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">VWMA</td>
+                    <td class="param-value">14</td>
+                    <td>Volume-Weighted Sum</td>
+                    <td>Close, Volume</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">LRMA</td>
+                    <td class="param-value">14</td>
+                    <td>Least-Squares Linear Regression</td>
+                    <td>Close</td>
+                </tr>
+                <tr>
+                    <td class="indicator-name">Volatility</td>
+                    <td class="param-value">21</td>
+                    <td>Rolling Std. Deviation of Log Returns</td>
+                    <td>Close</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="note">
+            <strong>Implementation:</strong> All indicators are implemented in <code>indicators.py</code> using the
+            <code>TechnicalIndicators</code> class with Pandas rolling-window operations for computational efficiency.
+            The Volatility column serves as the target variable for regression, which is subsequently classified into
+            risk labels (Low, Medium, High) using data-driven thresholds.
+        </div>
+    </div>
+
+    <div class="footer">
+        Generated for VRA Research Paper &nbsp;|&nbsp; Parameters extracted from indicators.py &amp; main.py
+    </div>
+
+</body>
+
+</html>

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from sklearn.linear_model import LinearRegression
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.svm import SVR
 from sklearn.metrics import (
     mean_squared_error, mean_absolute_error, r2_score,
     accuracy_score, precision_score, recall_score, f1_score,
@@ -191,6 +192,15 @@ def _get_model(algorithm: str):
             'n_jobs': -1
         }
         model = RandomForestRegressor(**params)
+        return model, params
+    
+    elif algorithm == 'svm':
+        params = {
+            'kernel': 'rbf',
+            'C': 1.0,
+            'epsilon': 0.1
+        }
+        model = SVR(**params)
         return model, params
     
     else:

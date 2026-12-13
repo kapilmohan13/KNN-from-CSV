@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Model Parameters - VRA Research</title>
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Times New Roman', serif;
+            margin: 0;
+            padding: 30px;
+            color: #1e293b;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 30px;
+            color: #0f172a;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 18px;
+            color: #475569;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            background: white;
+            margin: 30px auto;
+            padding: 30px;
+            max-width: 1200px;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .section-title {
+            font-size: 22px;
+            color: #1e40af;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #cbd5e1;
+            padding: 12px 18px;
+            text-align: left;
+        }
+
+        thead th {
+            background-color: #1e40af;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background-color: #eff6ff;
+        }
+
+        td.param-name {
+            font-weight: bold;
+            color: #334155;
+            width: 30%;
+        }
+
+        td.param-value {
+            color: #1e293b;
+            font-family: 'Courier New', monospace;
+        }
+
+        td.description {
+            color: #475569;
+            font-style: italic;
+        }
+
+        .model-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        .badge-standard {
+            background-color: #fef9c3;
+            color: #92400e;
+            border: 1px solid #fbbf24;
+        }
+
+        .badge-hybrid {
+            background-color: #dbeafe;
+            color: #1e3a8a;
+            border: 1px solid #3b82f6;
+        }
+
+        .note {
+            background-color: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 14px 20px;
+            margin: 20px 0;
+            font-size: 15px;
+            color: #1e3a8a;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Model Hyperparameters &amp; Configuration</h1>
+    <p class="subtitle">Standard ML Models vs. Hybrid K-Means + ML Models &nbsp;|&nbsp; Volatility Risk Assessment (VRA)
+    </p>
+
+    <!-- ============================== -->
+    <!-- SECTION 1: Experimental Setup  -->
+    <!-- ============================== -->
+    <div class="section">
+        <div class="section-title">1. Experimental Setup</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Configuration</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Validation Strategy</td>
+                    <td class="param-value">Walk-Forward (Expanding Window)</td>
+                    <td class="description">Training window expands with each fold; tests on next unseen segment</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Segment Mode</td>
+                    <td class="param-value">Month</td>
+                    <td class="description">Data is divided by calendar months for time-series integrity</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Window Sizes Tested</td>
+                    <td class="param-value">1, 2, 3, 5, 8, 13, 21 months</td>
+                    <td class="description">Fibonacci-inspired sequence to capture short & long-term patterns</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Target Variable</td>
+                    <td class="param-value">Volatility</td>
+                    <td class="description">Continuous volatility values regressed, then classified into risk labels
+                    </td>
+                </tr>
+                <tr>
+                    <td class="param-name">Risk Label Classes</td>
+                    <td class="param-value">Low Risk, Medium Risk, High Risk</td>
+                    <td class="description">3-class classification derived from volatility thresholds</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Threshold Derivation</td>
+                    <td class="param-value">Data-Driven (Quantile Boundaries)</td>
+                    <td class="description">Boundaries extracted from grouped Volatility values per Risk_Label</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Feature Selection</td>
+                    <td class="param-value">All numeric columns (excl. time, labels)</td>
+                    <td class="description">Automatic exclusion of non-predictive columns (timestamps, labels, stats)
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================== -->
+    <!-- SECTION 2: K-Means Clustering  -->
+    <!-- ============================== -->
+    <div class="section">
+        <div class="section-title">2. K-Means Clustering (Hybrid Models Only) <span
+                class="model-badge badge-hybrid">Hybrid</span></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Algorithm</td>
+                    <td class="param-value">K-Means</td>
+                    <td class="description">Unsupervised clustering applied before ML training</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Number of Clusters (K)</td>
+                    <td class="param-value">20</td>
+                    <td class="description">Fixed at 20 clusters across all hybrid experiments</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Purpose</td>
+                    <td class="param-value">Data Segmentation</td>
+                    <td class="description">Segments input data into homogeneous clusters before ML model training,
+                        allowing models to learn localized patterns</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Integration Method</td>
+                    <td class="param-value">Cluster-Aware Training</td>
+                    <td class="description">Each ML model is trained/tested using cluster-enriched feature space</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="note">
+            <strong>Hybrid Pipeline:</strong> Input Data → K-Means Clustering (K=20) → Cluster Assignment → ML Model
+            Training (per walk-forward fold) → Volatility Prediction → Risk Label Classification
+        </div>
+    </div>
+
+    <!-- ============================== -->
+    <!-- SECTION 3: Model Parameters    -->
+    <!-- ============================== -->
+    <div class="section">
+        <div class="section-title">3. ML Model Hyperparameters</div>
+
+        <!-- LINEAR REGRESSION -->
+        <h3 style="color:#334155; margin-top:25px;">3.1 Linear Regression
+            <span class="model-badge badge-standard">Standard</span>
+            <span class="model-badge badge-hybrid">Hybrid</span>
+        </h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Library</td>
+                    <td class="param-value">sklearn.linear_model.LinearRegression</td>
+                    <td class="description">Scikit-Learn implementation</td>
+                </tr>
+                <tr>
+                    <td class="param-name">fit_intercept</td>
+                    <td class="param-value">True</td>
+                    <td class="description">Whether to calculate the intercept for this model</td>
+                </tr>
+                <tr>
+                    <td class="param-name">copy_X</td>
+                    <td class="param-value">True</td>
+                    <td class="description">If True, X will be copied; else, it may be overwritten</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- LSTM -->
+        <h3 style="color:#334155; margin-top:25px;">3.2 LSTM (Long Short-Term Memory)
+            <span class="model-badge badge-standard">Standard</span>
+            <span class="model-badge badge-hybrid">Hybrid</span>
+        </h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Library</td>
+                    <td class="param-value">TensorFlow / Keras (Sequential API)</td>
+                    <td class="description">Deep learning framework</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Architecture</td>
+                    <td class="param-value">LSTM(32) → Dropout(0.1) → Dense(1)</td>
+                    <td class="description">Single LSTM layer followed by dropout regularization and dense output</td>
+                </tr>
+                <tr>
+                    <td class="param-name">LSTM Units</td>
+                    <td class="param-value">32</td>
+                    <td class="description">Number of hidden units in the LSTM layer</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Activation</td>
+                    <td class="param-value">tanh</td>
+                    <td class="description">Activation function for the LSTM layer</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Dropout Rate</td>
+                    <td class="param-value">0.1</td>
+                    <td class="description">10% dropout for regularization to prevent overfitting</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Optimizer</td>
+                    <td class="param-value">Adam</td>
+                    <td class="description">Adaptive Moment Estimation optimizer</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Loss Function</td>
+                    <td class="param-value">MSE (Mean Squared Error)</td>
+                    <td class="description">Standard regression loss function</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Epochs</td>
+                    <td class="param-value">10</td>
+                    <td class="description">Number of training epochs per fold</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Batch Size</td>
+                    <td class="param-value">32</td>
+                    <td class="description">Mini-batch size for gradient descent</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Input Reshaping</td>
+                    <td class="param-value">(samples, 1, features)</td>
+                    <td class="description">3D reshape with time_steps=1 for single-step LSTM input</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Feature Scaling</td>
+                    <td class="param-value">MinMaxScaler</td>
+                    <td class="description">Features and target scaled to [0, 1] range independently</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- RANDOM FOREST -->
+        <h3 style="color:#334155; margin-top:25px;">3.3 Random Forest
+            <span class="model-badge badge-standard">Standard</span>
+            <span class="model-badge badge-hybrid">Hybrid</span>
+        </h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Library</td>
+                    <td class="param-value">sklearn.ensemble.RandomForestRegressor</td>
+                    <td class="description">Scikit-Learn implementation</td>
+                </tr>
+                <tr>
+                    <td class="param-name">n_estimators</td>
+                    <td class="param-value">100</td>
+                    <td class="description">Number of trees in the forest</td>
+                </tr>
+                <tr>
+                    <td class="param-name">max_depth</td>
+                    <td class="param-value">10</td>
+                    <td class="description">Maximum depth of each tree</td>
+                </tr>
+                <tr>
+                    <td class="param-name">random_state</td>
+                    <td class="param-value">42</td>
+                    <td class="description">Seed for reproducibility</td>
+                </tr>
+                <tr>
+                    <td class="param-name">n_jobs</td>
+                    <td class="param-value">-1</td>
+                    <td class="description">Use all available CPU cores for parallel training</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- SVM -->
+        <h3 style="color:#334155; margin-top:25px;">3.4 Support Vector Machine (SVM)
+            <span class="model-badge badge-standard">Standard</span>
+            <span class="model-badge badge-hybrid">Hybrid</span>
+        </h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Library</td>
+                    <td class="param-value">sklearn.svm.SVR</td>
+                    <td class="description">Scikit-Learn Support Vector Regression</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Kernel</td>
+                    <td class="param-value">RBF (Radial Basis Function)</td>
+                    <td class="description">Non-linear kernel for capturing complex patterns</td>
+                </tr>
+                <tr>
+                    <td class="param-name">C (Regularization)</td>
+                    <td class="param-value">1.0</td>
+                    <td class="description">Regularization parameter; trades off misclassification vs simplicity</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Epsilon (ε)</td>
+                    <td class="param-value">0.1</td>
+                    <td class="description">Epsilon-tube within which no penalty is incurred</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- XGBOOST -->
+        <h3 style="color:#334155; margin-top:25px;">3.5 XGBoost
+            <span class="model-badge badge-standard">Standard</span>
+            <span class="model-badge badge-hybrid">Hybrid</span>
+        </h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Value</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Library</td>
+                    <td class="param-value">xgboost.XGBRegressor</td>
+                    <td class="description">XGBoost gradient boosting implementation</td>
+                </tr>
+                <tr>
+                    <td class="param-name">n_estimators</td>
+                    <td class="param-value">100</td>
+                    <td class="description">Number of boosting rounds</td>
+                </tr>
+                <tr>
+                    <td class="param-name">max_depth</td>
+                    <td class="param-value">4</td>
+                    <td class="description">Maximum depth of each tree</td>
+                </tr>
+                <tr>
+                    <td class="param-name">learning_rate</td>
+                    <td class="param-value">0.1</td>
+                    <td class="description">Step size shrinkage used to prevent overfitting</td>
+                </tr>
+                <tr>
+                    <td class="param-name">random_state</td>
+                    <td class="param-value">42</td>
+                    <td class="description">Seed for reproducibility</td>
+                </tr>
+                <tr>
+                    <td class="param-name">n_jobs</td>
+                    <td class="param-value">-1</td>
+                    <td class="description">Use all available CPU cores for parallel training</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================== -->
+    <!-- SECTION 4: Evaluation Metrics  -->
+    <!-- ============================== -->
+    <div class="section">
+        <div class="section-title">4. Evaluation Metrics</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Accuracy</td>
+                    <td class="param-value">Classification</td>
+                    <td class="description">Percentage of correctly classified risk labels</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Precision (Macro)</td>
+                    <td class="param-value">Classification</td>
+                    <td class="description">Unweighted mean of precision across all classes</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Recall (Macro)</td>
+                    <td class="param-value">Classification</td>
+                    <td class="description">Unweighted mean of recall across all classes</td>
+                </tr>
+                <tr>
+                    <td class="param-name">F1 Score (Macro)</td>
+                    <td class="param-value">Classification</td>
+                    <td class="description">Harmonic mean of precision and recall (macro-averaged)</td>
+                </tr>
+                <tr>
+                    <td class="param-name">MSE</td>
+                    <td class="param-value">Regression</td>
+                    <td class="description">Mean Squared Error of predicted volatility</td>
+                </tr>
+                <tr>
+                    <td class="param-name">MAE</td>
+                    <td class="param-value">Regression</td>
+                    <td class="description">Mean Absolute Error of predicted volatility</td>
+                </tr>
+                <tr>
+                    <td class="param-name">RMSE</td>
+                    <td class="param-value">Regression</td>
+                    <td class="description">Root Mean Squared Error of predicted volatility</td>
+                </tr>
+                <tr>
+                    <td class="param-name">R² Score</td>
+                    <td class="param-value">Regression</td>
+                    <td class="description">Coefficient of determination; proportion of variance explained</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Confusion Matrix</td>
+                    <td class="param-value">Classification</td>
+                    <td class="description">3×3 matrix showing true vs. predicted label counts</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ============================== -->
+    <!-- SECTION 5: Summary Comparison  -->
+    <!-- ============================== -->
+    <div class="section">
+        <div class="section-title">5. Standard vs. Hybrid Model Comparison Summary</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Aspect</th>
+                    <th><span class="model-badge badge-standard">Standard ML</span></th>
+                    <th><span class="model-badge badge-hybrid">Hybrid K-Means + ML</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="param-name">Pre-Processing</td>
+                    <td>Feature selection, NaN removal</td>
+                    <td>Feature selection, NaN removal, <strong>K-Means clustering (K=20)</strong></td>
+                </tr>
+                <tr>
+                    <td class="param-name">Training Input</td>
+                    <td>Raw numeric features</td>
+                    <td>Cluster-enriched features (cluster ID appended)</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Validation</td>
+                    <td>Walk-Forward (Expanding Window)</td>
+                    <td>Walk-Forward (Expanding Window)</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Model Parameters</td>
+                    <td>Identical across both approaches (see Section 3)</td>
+                    <td>Identical across both approaches (see Section 3)</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Output</td>
+                    <td>Volatility prediction → Risk label</td>
+                    <td>Volatility prediction → Risk label</td>
+                </tr>
+                <tr>
+                    <td class="param-name">Key Difference</td>
+                    <td>Models trained on entire dataset per fold</td>
+                    <td>Models trained on <strong>cluster-segmented</strong> data per fold</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="footer">
+        Generated for VRA Research Paper &nbsp;|&nbsp; Parameters extracted from ml_training.py
+    </div>
+
+</body>
+
+</html>

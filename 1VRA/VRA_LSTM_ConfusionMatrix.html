@@ -1,0 +1,748 @@
+
+    <html>
+    <head>
+        <title>LSTM Confusion Matrices</title>
+        <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+        <style>
+            body {
+                background-color: #f8fafc;
+                font-family: 'Times New Roman', serif;
+                margin: 0;
+                padding: 30px;
+                color: #1e293b;
+            }
+            h1 {
+                text-align: center;
+                font-size: 32px;
+                color: #0f172a;
+                margin-bottom: 10px;
+            }
+            .subtitle {
+                text-align: center;
+                font-size: 18px;
+                color: #475569;
+                margin-bottom: 40px;
+            }
+            .month-section {
+                background: white;
+                margin: 30px auto;
+                padding: 30px;
+                max-width: 1300px;
+                border-radius: 12px;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+                border: 1px solid #e2e8f0;
+                page-break-inside: avoid;
+            }
+            .month-title {
+                text-align: center;
+                font-size: 24px;
+                color: #1e40af;
+                margin-bottom: 20px;
+                border-bottom: 2px solid #e2e8f0;
+                padding-bottom: 10px;
+            }
+            .side-by-side {
+                display: flex;
+                justify-content: space-around;
+                align-items: flex-start;
+                flex-wrap: wrap;
+                gap: 30px;
+            }
+            .matrix-block {
+                flex: 1;
+                min-width: 400px;
+                max-width: 500px;
+            }
+            table {
+                border-collapse: collapse;
+                margin: 0 auto 20px auto;
+                font-size: 15px;
+            }
+            th, td {
+                border: 1px solid #cbd5e1;
+                padding: 10px 16px;
+                text-align: center;
+            }
+            th.corner {
+                background-color: #f1f5f9;
+                color: #334155;
+                font-weight: bold;
+                text-align: left;
+            }
+            th.col-header {
+                background-color: #1e40af;
+                color: white;
+                font-weight: bold;
+            }
+            th.row-header {
+                background-color: #dbeafe;
+                color: #1e3a8a;
+                font-weight: bold;
+                text-align: left;
+            }
+            td {
+                background-color: #ffffff;
+                color: #1e293b;
+            }
+            td.diagonal {
+                background-color: #fef9c3;
+                font-weight: bold;
+                color: #92400e;
+            }
+            .section-label {
+                text-align: center;
+                font-size: 20px;
+                font-weight: bold;
+                color: #334155;
+                margin: 30px 0 15px 0;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>LSTM Confusion Matrix Analysis</h1>
+        <p class="subtitle">
+            Standard LSTM vs. Hybrid K-Means (20 Clusters) + LSTM &nbsp;|&nbsp; 
+            Validation: Walk-Forward &nbsp;|&nbsp;
+            Window Sizes: 1, 2, 3, 5, 8, 13, 21 Months
+        </p>
+    <div class="month-section">
+<div class="month-title">Window Size: 1 Month</div>
+<div class="section-label">Table Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">10,616</td><td>24,304</td><td>2,285</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>6,576</td><td class="diagonal">18,732</td><td>11,723</td></tr>
+  <tr><th class="row-header">High Risk</th><td>2,825</td><td>9,279</td><td class="diagonal">26,152</td></tr>
+</table>
+</div>
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">16,368</td><td>18,562</td><td>2,275</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>6,923</td><td class="diagonal">18,646</td><td>11,462</td></tr>
+  <tr><th class="row-header">High Risk</th><td>3,323</td><td>8,168</td><td class="diagonal">26,765</td></tr>
+</table>
+</div>
+</div>
+<div class="section-label">Heatmap Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+        <div id="std_heatmap_m1" style="display:inline-block;"></div>
+        <script>
+            var data_std_heatmap_m1 = [{
+                z: [[2825, 9279, 26152], [6576, 18732, 11723], [10616, 24304, 2285]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["2,825", "9,279", "26,152"], ["6,576", "18,732", "11,723"], ["10,616", "24,304", "2,285"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_std_heatmap_m1 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('std_heatmap_m1', data_std_heatmap_m1, layout_std_heatmap_m1, {responsive: true});
+        </script>
+    </div>
+    </div>
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+        <div id="hyb_heatmap_m1" style="display:inline-block;"></div>
+        <script>
+            var data_hyb_heatmap_m1 = [{
+                z: [[3323, 8168, 26765], [6923, 18646, 11462], [16368, 18562, 2275]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["3,323", "8,168", "26,765"], ["6,923", "18,646", "11,462"], ["16,368", "18,562", "2,275"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_hyb_heatmap_m1 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('hyb_heatmap_m1', data_hyb_heatmap_m1, layout_hyb_heatmap_m1, {responsive: true});
+        </script>
+    </div>
+    </div>
+</div>
+</div>
+<div class="month-section">
+<div class="month-title">Window Size: 2 Months</div>
+<div class="section-label">Table Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">13,114</td><td>22,477</td><td>1,570</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>7,648</td><td class="diagonal">19,564</td><td>8,862</td></tr>
+  <tr><th class="row-header">High Risk</th><td>3,791</td><td>8,758</td><td class="diagonal">25,208</td></tr>
+</table>
+</div>
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">13,045</td><td>22,335</td><td>1,781</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>5,520</td><td class="diagonal">20,275</td><td>10,279</td></tr>
+  <tr><th class="row-header">High Risk</th><td>2,516</td><td>8,603</td><td class="diagonal">26,638</td></tr>
+</table>
+</div>
+</div>
+<div class="section-label">Heatmap Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+        <div id="std_heatmap_m2" style="display:inline-block;"></div>
+        <script>
+            var data_std_heatmap_m2 = [{
+                z: [[3791, 8758, 25208], [7648, 19564, 8862], [13114, 22477, 1570]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["3,791", "8,758", "25,208"], ["7,648", "19,564", "8,862"], ["13,114", "22,477", "1,570"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_std_heatmap_m2 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('std_heatmap_m2', data_std_heatmap_m2, layout_std_heatmap_m2, {responsive: true});
+        </script>
+    </div>
+    </div>
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+        <div id="hyb_heatmap_m2" style="display:inline-block;"></div>
+        <script>
+            var data_hyb_heatmap_m2 = [{
+                z: [[2516, 8603, 26638], [5520, 20275, 10279], [13045, 22335, 1781]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["2,516", "8,603", "26,638"], ["5,520", "20,275", "10,279"], ["13,045", "22,335", "1,781"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_hyb_heatmap_m2 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('hyb_heatmap_m2', data_hyb_heatmap_m2, layout_hyb_heatmap_m2, {responsive: true});
+        </script>
+    </div>
+    </div>
+</div>
+</div>
+<div class="month-section">
+<div class="month-title">Window Size: 3 Months</div>
+<div class="section-label">Table Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">11,591</td><td>23,236</td><td>2,334</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>6,736</td><td class="diagonal">18,339</td><td>10,999</td></tr>
+  <tr><th class="row-header">High Risk</th><td>2,847</td><td>7,814</td><td class="diagonal">25,542</td></tr>
+</table>
+</div>
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">15,933</td><td>19,528</td><td>1,700</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>6,102</td><td class="diagonal">20,358</td><td>9,614</td></tr>
+  <tr><th class="row-header">High Risk</th><td>2,321</td><td>8,298</td><td class="diagonal">25,584</td></tr>
+</table>
+</div>
+</div>
+<div class="section-label">Heatmap Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+        <div id="std_heatmap_m3" style="display:inline-block;"></div>
+        <script>
+            var data_std_heatmap_m3 = [{
+                z: [[2847, 7814, 25542], [6736, 18339, 10999], [11591, 23236, 2334]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["2,847", "7,814", "25,542"], ["6,736", "18,339", "10,999"], ["11,591", "23,236", "2,334"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_std_heatmap_m3 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('std_heatmap_m3', data_std_heatmap_m3, layout_std_heatmap_m3, {responsive: true});
+        </script>
+    </div>
+    </div>
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+        <div id="hyb_heatmap_m3" style="display:inline-block;"></div>
+        <script>
+            var data_hyb_heatmap_m3 = [{
+                z: [[2321, 8298, 25584], [6102, 20358, 9614], [15933, 19528, 1700]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["2,321", "8,298", "25,584"], ["6,102", "20,358", "9,614"], ["15,933", "19,528", "1,700"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_hyb_heatmap_m3 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('hyb_heatmap_m3', data_hyb_heatmap_m3, layout_hyb_heatmap_m3, {responsive: true});
+        </script>
+    </div>
+    </div>
+</div>
+</div>
+<div class="month-section">
+<div class="month-title">Window Size: 5 Months</div>
+<div class="section-label">Table Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">9,249</td><td>24,387</td><td>3,525</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>6,119</td><td class="diagonal">19,923</td><td>10,032</td></tr>
+  <tr><th class="row-header">High Risk</th><td>2,859</td><td>8,712</td><td class="diagonal">21,857</td></tr>
+</table>
+</div>
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">15,009</td><td>20,183</td><td>1,969</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>6,220</td><td class="diagonal">18,464</td><td>11,390</td></tr>
+  <tr><th class="row-header">High Risk</th><td>1,725</td><td>8,361</td><td class="diagonal">23,342</td></tr>
+</table>
+</div>
+</div>
+<div class="section-label">Heatmap Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+        <div id="std_heatmap_m5" style="display:inline-block;"></div>
+        <script>
+            var data_std_heatmap_m5 = [{
+                z: [[2859, 8712, 21857], [6119, 19923, 10032], [9249, 24387, 3525]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["2,859", "8,712", "21,857"], ["6,119", "19,923", "10,032"], ["9,249", "24,387", "3,525"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_std_heatmap_m5 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('std_heatmap_m5', data_std_heatmap_m5, layout_std_heatmap_m5, {responsive: true});
+        </script>
+    </div>
+    </div>
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+        <div id="hyb_heatmap_m5" style="display:inline-block;"></div>
+        <script>
+            var data_hyb_heatmap_m5 = [{
+                z: [[1725, 8361, 23342], [6220, 18464, 11390], [15009, 20183, 1969]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["1,725", "8,361", "23,342"], ["6,220", "18,464", "11,390"], ["15,009", "20,183", "1,969"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_hyb_heatmap_m5 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('hyb_heatmap_m5', data_hyb_heatmap_m5, layout_hyb_heatmap_m5, {responsive: true});
+        </script>
+    </div>
+    </div>
+</div>
+</div>
+<div class="month-section">
+<div class="month-title">Window Size: 8 Months</div>
+<div class="section-label">Table Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">9,693</td><td>25,467</td><td>2,001</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>5,973</td><td class="diagonal">20,616</td><td>9,289</td></tr>
+  <tr><th class="row-header">High Risk</th><td>2,924</td><td>9,050</td><td class="diagonal">16,700</td></tr>
+</table>
+</div>
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">12,523</td><td>22,439</td><td>2,199</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>5,758</td><td class="diagonal">19,951</td><td>10,169</td></tr>
+  <tr><th class="row-header">High Risk</th><td>2,310</td><td>8,874</td><td class="diagonal">17,490</td></tr>
+</table>
+</div>
+</div>
+<div class="section-label">Heatmap Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+        <div id="std_heatmap_m8" style="display:inline-block;"></div>
+        <script>
+            var data_std_heatmap_m8 = [{
+                z: [[2924, 9050, 16700], [5973, 20616, 9289], [9693, 25467, 2001]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["2,924", "9,050", "16,700"], ["5,973", "20,616", "9,289"], ["9,693", "25,467", "2,001"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_std_heatmap_m8 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('std_heatmap_m8', data_std_heatmap_m8, layout_std_heatmap_m8, {responsive: true});
+        </script>
+    </div>
+    </div>
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+        <div id="hyb_heatmap_m8" style="display:inline-block;"></div>
+        <script>
+            var data_hyb_heatmap_m8 = [{
+                z: [[2310, 8874, 17490], [5758, 19951, 10169], [12523, 22439, 2199]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["2,310", "8,874", "17,490"], ["5,758", "19,951", "10,169"], ["12,523", "22,439", "2,199"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_hyb_heatmap_m8 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('hyb_heatmap_m8', data_hyb_heatmap_m8, layout_hyb_heatmap_m8, {responsive: true});
+        </script>
+    </div>
+    </div>
+</div>
+</div>
+<div class="month-section">
+<div class="month-title">Window Size: 13 Months</div>
+<div class="section-label">Table Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">9,442</td><td>25,659</td><td>2,037</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>6,231</td><td class="diagonal">19,526</td><td>8,987</td></tr>
+  <tr><th class="row-header">High Risk</th><td>3,276</td><td>8,219</td><td class="diagonal">10,522</td></tr>
+</table>
+</div>
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">16,611</td><td>18,508</td><td>2,019</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>6,412</td><td class="diagonal">18,182</td><td>10,150</td></tr>
+  <tr><th class="row-header">High Risk</th><td>2,782</td><td>7,300</td><td class="diagonal">11,935</td></tr>
+</table>
+</div>
+</div>
+<div class="section-label">Heatmap Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+        <div id="std_heatmap_m13" style="display:inline-block;"></div>
+        <script>
+            var data_std_heatmap_m13 = [{
+                z: [[3276, 8219, 10522], [6231, 19526, 8987], [9442, 25659, 2037]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["3,276", "8,219", "10,522"], ["6,231", "19,526", "8,987"], ["9,442", "25,659", "2,037"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_std_heatmap_m13 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('std_heatmap_m13', data_std_heatmap_m13, layout_std_heatmap_m13, {responsive: true});
+        </script>
+    </div>
+    </div>
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+        <div id="hyb_heatmap_m13" style="display:inline-block;"></div>
+        <script>
+            var data_hyb_heatmap_m13 = [{
+                z: [[2782, 7300, 11935], [6412, 18182, 10150], [16611, 18508, 2019]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["2,782", "7,300", "11,935"], ["6,412", "18,182", "10,150"], ["16,611", "18,508", "2,019"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_hyb_heatmap_m13 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('hyb_heatmap_m13', data_hyb_heatmap_m13, layout_hyb_heatmap_m13, {responsive: true});
+        </script>
+    </div>
+    </div>
+</div>
+</div>
+<div class="month-section">
+<div class="month-title">Window Size: 21 Months</div>
+<div class="section-label">Table Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">9,656</td><td>24,636</td><td>1,220</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>5,842</td><td class="diagonal">18,588</td><td>5,726</td></tr>
+  <tr><th class="row-header">High Risk</th><td>1,789</td><td>8,812</td><td class="diagonal">5,282</td></tr>
+</table>
+</div>
+<div class="matrix-block">
+<h3 style="text-align:center; color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+<table>
+  <tr><th class="corner">Actual \ Predicted</th><th class="col-header">Low Risk</th><th class="col-header">Medium Risk</th><th class="col-header">High Risk</th></tr>
+  <tr><th class="row-header">Low Risk</th><td class="diagonal">15,273</td><td>18,852</td><td>1,387</td></tr>
+  <tr><th class="row-header">Medium Risk</th><td>5,949</td><td class="diagonal">16,865</td><td>7,342</td></tr>
+  <tr><th class="row-header">High Risk</th><td>1,519</td><td>6,903</td><td class="diagonal">7,461</td></tr>
+</table>
+</div>
+</div>
+<div class="section-label">Heatmap Format</div>
+<div class="side-by-side">
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Standard LSTM</h3>
+        <div id="std_heatmap_m21" style="display:inline-block;"></div>
+        <script>
+            var data_std_heatmap_m21 = [{
+                z: [[1789, 8812, 5282], [5842, 18588, 5726], [9656, 24636, 1220]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["1,789", "8,812", "5,282"], ["5,842", "18,588", "5,726"], ["9,656", "24,636", "1,220"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_std_heatmap_m21 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('std_heatmap_m21', data_std_heatmap_m21, layout_std_heatmap_m21, {responsive: true});
+        </script>
+    </div>
+    </div>
+<div class="matrix-block">
+
+    <div style="text-align:center;">
+        <h3 style="color:#1e293b; margin-bottom:8px;">Hybrid LSTM (K-Means 20)</h3>
+        <div id="hyb_heatmap_m21" style="display:inline-block;"></div>
+        <script>
+            var data_hyb_heatmap_m21 = [{
+                z: [[1519, 6903, 7461], [5949, 16865, 7342], [15273, 18852, 1387]],
+                x: ["Low Risk", "Medium Risk", "High Risk"],
+                y: ["High Risk", "Medium Risk", "Low Risk"],
+                type: 'heatmap',
+                colorscale: 'Blues',
+                showscale: true,
+                text: [["1,519", "6,903", "7,461"], ["5,949", "16,865", "7,342"], ["15,273", "18,852", "1,387"]],
+                texttemplate: '%{text}',
+                textfont: {size: 16, color: 'black', family: 'Times New Roman, serif'},
+                hovertemplate: 'Actual: %{y}<br>Predicted: %{x}<br>Count: %{text}<extra></extra>'
+            }];
+            var layout_hyb_heatmap_m21 = {
+                width: 420,
+                height: 380,
+                font: {family: 'Times New Roman, serif', size: 14, color: 'black'},
+                xaxis: {title: 'Predicted Label', side: 'bottom', tickfont: {size: 13}},
+                yaxis: {title: 'Actual Label', tickfont: {size: 13}},
+                margin: {t: 10, b: 80, l: 100, r: 40},
+                paper_bgcolor: 'white',
+                plot_bgcolor: 'white'
+            };
+            Plotly.newPlot('hyb_heatmap_m21', data_hyb_heatmap_m21, layout_hyb_heatmap_m21, {responsive: true});
+        </script>
+    </div>
+    </div>
+</div>
+</div>
+
+    </body>
+    </html>
+    

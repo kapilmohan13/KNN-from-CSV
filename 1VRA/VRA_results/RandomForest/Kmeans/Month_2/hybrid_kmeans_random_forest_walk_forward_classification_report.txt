@@ -1,0 +1,19 @@
+Model: Random Forest (Hybrid + KMEANS)
+Validation: Walk-Forward (Expanding)
+Thresholds: {'low_max': 0.0009836118429089, 'med_min': 0.0009836266552009, 'med_max': 0.001569462053226, 'high_min': 0.0015695304417279}
+
+Accuracy: 0.5329
+Precision (macro): 0.6035
+Recall (macro): 0.5315
+F1 (macro): 0.5123
+
+Classification Report:
+              precision    recall  f1-score   support
+
+   High Risk       0.68      0.74      0.71     37596
+    Low Risk       0.74      0.23      0.35     36783
+ Medium Risk       0.39      0.63      0.48     36613
+
+    accuracy                           0.53    110992
+   macro avg       0.60      0.53      0.51    110992
+weighted avg       0.60      0.53      0.51    110992

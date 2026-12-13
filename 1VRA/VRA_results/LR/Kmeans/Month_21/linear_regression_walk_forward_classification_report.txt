@@ -1,0 +1,19 @@
+Model: Linear Regression
+Validation: Walk-Forward (Expanding)
+Thresholds: {'low_max': 0.0009836118429089, 'med_min': 0.0009836266552009, 'med_max': 0.001569462053226, 'high_min': 0.0015695304417279}
+
+Accuracy: 0.5274
+Precision (macro): 0.5157
+Recall (macro): 0.4853
+F1 (macro): 0.4748
+
+Classification Report:
+              precision    recall  f1-score   support
+
+   High Risk       0.54      0.34      0.41     18634
+    Low Risk       0.55      0.84      0.66     34151
+ Medium Risk       0.46      0.28      0.35     28766
+
+    accuracy                           0.53     81551
+   macro avg       0.52      0.49      0.47     81551
+weighted avg       0.51      0.53      0.49     81551

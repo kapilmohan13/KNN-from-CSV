@@ -1,0 +1,19 @@
+Model: Svm (Hybrid + KMEANS)
+Validation: Walk-Forward (Expanding)
+Thresholds: {'low_max': 0.0009836118429089, 'med_min': 0.0009836266552009, 'med_max': 0.001569462053226, 'high_min': 0.0015695304417279}
+
+Accuracy: 0.2285
+Precision (macro): 0.0762
+Recall (macro): 0.3333
+F1 (macro): 0.1240
+
+Classification Report:
+              precision    recall  f1-score   support
+
+   High Risk       0.23      1.00      0.37     18634
+    Low Risk       0.00      0.00      0.00     34151
+ Medium Risk       0.00      0.00      0.00     28766
+
+    accuracy                           0.23     81551
+   macro avg       0.08      0.33      0.12     81551
+weighted avg       0.05      0.23      0.08     81551
